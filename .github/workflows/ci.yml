@@ -1,8 +1,29 @@
-.github/workflows/ci.yml  
-.mvn/wrapper
-src
-.gitattributes
-.gitignore
-mvnw
-mvnw.cmd
-pom.xml
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Build and test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Build and run tests
+        run: bash ./mvnw -B verify
