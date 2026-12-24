@@ -11,6 +11,11 @@ RUN ./mvnw -B package -DskipTests
 FROM eclipse-temurin:25-jre
 WORKDIR /app
 
+RUN apt-get update \
+    && apt-get upgrade -y \
+    && rm -rf /var/lib/apt/lists/* \
+    && rm -f /usr/bin/pebble
+
 COPY --from=build /app/target/*.jar app.jar
 
 USER 1000
