@@ -28,7 +28,7 @@
 	</scm>
 	<properties>
 		<java.version>25</java.version>
-
+		<sonar.organization>dimanah</sonar.organization>
 		<sonar.projectKey>DimanaH_movies-api-devops</sonar.projectKey>
 	</properties>
 	<dependencies>
