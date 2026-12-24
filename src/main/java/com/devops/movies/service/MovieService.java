@@ -29,7 +29,7 @@ public class MovieService {
 
     public List<Movie> getUnwatched() {
         return getAll().stream()
-                .filter(movie -> movie.watched())
+                .filter(movie -> !movie.watched())
                 .toList();
     }
 
