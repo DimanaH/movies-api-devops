@@ -57,3 +57,39 @@ jobs:
           severity: HIGH,CRITICAL
           ignore-unfixed: true
           exit-code: '1'
+
+  deploy:
+    name: Deploy to Kubernetes
+    runs-on: ubuntu-latest
+    needs: image # тръгва само ако Trivy е минал
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Build image
+        run: docker build -t movies-api:${{ github.sha }} .
+
+      - name: Create temporary cluster
+        run: |
+          kind create cluster --wait 120s
+          kind load docker-image movies-api:${{ github.sha }}
+
+      - name: Deploy
+        run: |
+          sed -i 's|movies-api:latest|movies-api:${{ github.sha }}|; s|value: "local"|value: "${{ github.sha }}"|' k8s/deployment.yaml
+          kubectl apply -f k8s/
+          kubectl rollout status deployment/movies-api --timeout=180s
+
+      - name: Smoke test
+        run: |
+          kubectl port-forward service/movies-api 8080:80 &
+          curl --fail --silent --show-error --retry 10 --retry-delay 2 --retry-all-errors http://localhost:8080/api/movies
+          test "$(curl --fail --silent http://localhost:8080/api/version)" = "${{ github.sha }}"
+
+      - name: Show details on failure
+        if: failure()
+        run: |
+          kubectl get pods
+          kubectl describe pods
+          kubectl logs deployment/movies-api --tail=100
